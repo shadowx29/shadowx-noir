@@ -1,0 +1,62 @@
+/* SHADOWX // NOIR — vertical LCD navbar (right side).
+   Charcoal body, red LCD fill, no handle — level bar like a segment display. */
+@define-color bg #0a0a0c;
+@define-color red #cc1515;
+@define-color fg #e8e8ec;
+@define-color dim #7a7a85;
+@define-color track #141419;
+
+* {
+  font-family: "JetBrainsMono Nerd Font", "IBM Plex Mono", monospace;
+  font-size: 12px;
+  border: none;
+  border-radius: 0;
+  padding: 0;
+  margin: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+#waybar {
+  background-color: @bg;
+  color: @fg;
+  border-right: 1px solid alpha(@red, 0.6);
+}
+
+#group-shadowx {
+  background-color: @bg;
+  padding: 0;
+  margin: 0;
+}
+
+#backlight-slider, #pulseaudio-slider {
+  background-color: transparent;
+}
+
+#backlight-slider trough, #pulseaudio-slider trough {
+  min-height: 46px;
+  min-width: 10px;
+  background-color: @track;
+  border-radius: 0;
+}
+
+#backlight-slider highlight, #pulseaudio-slider highlight {
+  min-width: 10px;
+  background-color: @red;
+  border-radius: 0;
+}
+
+#backlight-slider slider, #pulseaudio-slider slider {
+  min-height: 0px;
+  min-width: 0px;
+  opacity: 0;
+  background-image: none;
+  border: none;
+  box-shadow: none;
+}
+
+tooltip {
+  background: @bg;
+  border: 1px solid @red;
+}
+tooltip label { color: @fg; padding: 6px 9px; }

@@ -1,0 +1,27 @@
+{
+  "layer": "bottom",
+  "position": "right",
+  "height": 100,
+  "fixed-center": false,
+  "spacing": 0,
+  "modules-right": ["group/shadowx"],
+  "group/shadowx": {
+    "orientation": "vertical",
+    "modules": [
+      "backlight/slider",
+      "pulseaudio/slider"
+    ]
+  },
+  "backlight/slider": {
+    "orientation": "vertical",
+    "min": 0,
+    "max": 100,
+    "device": ""
+  },
+  "pulseaudio/slider": {
+    "orientation": "vertical",
+    "min": 0,
+    "max": 100
+  },
+  "name": "shadowx-lcd"
+}

@@ -4,6 +4,7 @@
 - Charcoal `#0a0a0c` · red `#cc1515` · off-white `#e8e8ec`
 - 1920×1080 laptop · Intel iGPU (blur disabled)
 - Hyprland (native **Lua** config) + Waybar + rofi + dunst
+- Waybar **LCD navbar** — vertical, right edge, volume + brightness sliders
 
 ## ⭐ Use the XFCE edition (recommended)
 
@@ -49,6 +50,7 @@ Real screenshots from the running rice.
 | Media controls | `player.sh` via playerctl |
 | Quickshare | `quickshare.py` — LAN sharing with QR |
 | Status bar | Waybar, bottom rail |
+| Volume / brightness | Waybar **LCD navbar** — vertical, right edge, sliders 0–100% |
 | Terminal | Ghostty (your config, untouched) |
 | Fastfetch / btop | custom layouts and palettes |
 | Screenshots | region / window / fullscreen via grim + slurp |
