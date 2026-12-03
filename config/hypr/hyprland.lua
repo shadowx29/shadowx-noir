@@ -53,6 +53,8 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("waybar")
     -- SHADOWX // NOIR — vertical LCD navbar on the right edge (volume + brightness)
     hl.exec_cmd("waybar -c $HOME/.config/waybar/lcd/config.json -s $HOME/.config/waybar/lcd/style.css -b shadowx-lcd &")
+    -- Volume / brightness OSD — percentage popup on every change
+    hl.exec_cmd("$HOME/.config/scripts/osd.sh &")
     hl.exec_cmd("shadowx-polkit &")
     hl.exec_cmd("nm-applet --indicator &")
     hl.exec_cmd("swayidle -w timeout 300 'hyprctl dispatch dpms off' resume 'hyprctl dispatch dpms on' &")

@@ -26,15 +26,18 @@
 [urgency_low]
     background = "#101014"
     foreground = "#e8e8ec"
+    highlight = "#cc1515"
     timeout = 4
 
 [urgency_normal]
     background = "#101014"
     foreground = "#e8e8ec"
+    highlight = "#cc1515"
     timeout = 6
 
 [urgency_critical]
     background = "#cc1515"
     foreground = "#0a0a0c"
     frame_color = "#cc1515"
+    highlight = "#0a0a0c"
     timeout = 0
