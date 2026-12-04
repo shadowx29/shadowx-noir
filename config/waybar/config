@@ -25,20 +25,24 @@
 
   "cpu": {
     "format": "<span foreground='#7a7a85'>CPU</span> {usage:02d}%",
-    "interval": 3
+    "interval": 3,
+    "on-click": "ghostty -e btop"
   },
 
   "memory": {
     "format": "<span foreground='#7a7a85'>MEM</span> {percentage}%",
-    "interval": 3
+    "interval": 3,
+    "on-click": "ghostty -e htop"
   },
 
   "network": {
-    "format-wifi": "<span foreground='#7a7a85'>NET</span> {essid}",
-    "format-ethernet": "<span foreground='#7a7a85'>ETH</span> {ifname}",
+    "format-wifi": "<span foreground='#7a7a85'>NET</span> {essid} <small><span foreground='#7a7a85'>↓{bandwidthDownBytes} ↑{bandwidthUpBytes}</span></small>",
+    "format-ethernet": "<span foreground='#7a7a85'>ETH</span> {ifname} <small><span foreground='#7a7a85'>↓{bandwidthDownBytes} ↑{bandwidthUpBytes}</span></small>",
     "format-disconnected": "<span foreground='#cc1515'>NET --</span>",
-    "max-length": 16,
-    "tooltip-format": "{ipaddr}"
+    "interval": 2,
+    "max-length": 40,
+    "tooltip-format": "{ipaddr}\n↓ {bandwidthDownBytes}   ↑ {bandwidthUpBytes}",
+    "on-click": "$HOME/.config/scripts/control-center.sh"
   },
 
   "pulseaudio": {
@@ -51,7 +55,8 @@
     "format": "<span foreground='#7a7a85'>BAT</span> {capacity}%",
     "format-charging": "<span foreground='#7a7a85'>BAT</span> {capacity}%+",
     "interval": 30,
-    "states": { "warning": 20, "critical": 10 }
+    "states": { "warning": 20, "critical": 10 },
+    "on-click": "xfce4-power-manager-settings"
   },
 
   "clock": {

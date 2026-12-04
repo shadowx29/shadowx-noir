@@ -51,7 +51,8 @@ window#waybar {
   border-left: 1px solid @line;
 }
 
-#pulseaudio:hover, #custom-notes:hover, #custom-clip:hover, #custom-power:hover {
+#cpu:hover, #memory:hover, #network:hover, #pulseaudio:hover, #battery:hover,
+#custom-notes:hover, #custom-clip:hover, #custom-power:hover {
   background-color: @red;
   color: @bg;
 }
