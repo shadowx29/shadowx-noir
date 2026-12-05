@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # SHADOWX // NOIR — volume & brightness OSD.
-# Shows a percentage popup ONLY while the value is actually changing,
-# then it disappears 2s after the last change.
+# The percentage popup appears ONLY on a real change (volume value, mute
+# state or brightness) and disappears 2s after the last change. Stray sink
+# events (apps starting/stopping playback) and failed reads never pop.
 set -u
 
 TAG_V="shadowx-osd-vol"
@@ -12,31 +13,56 @@ vol_now() {
   pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -o '[0-9]\+%' | head -1 | tr -d '%'
 }
 
+bri_now() {
+  brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%'
+}
+
+muted_now() {
+  pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | grep -q 'yes' && echo M || echo -
+}
+
+pop() {   # $1=tag $2=value-hint $3=title $4=body
+  dunstify -t "$OSD_MS" -h string:x-dunst-stack-tag:"$1" \
+    -h string:highlight:'#cc1515' -h int:value:"$2" "$3" "$4"
+}
+
+# ── guards start from the REAL current state — the first stray event
+#    after login must not pop anything ─
+LAST_M=$(muted_now)
+LAST_V=$(vol_now); [[ -z "$LAST_V" ]] && LAST_V="__init"
+LAST_B=$(bri_now); [[ -z "$LAST_B" ]] && LAST_B="__init"
+
 show_vol() {
-  local v sig
-  if pactl get-sink-mute @DEFAULT_SINK@ 2>/dev/null | grep -q 'yes'; then
-    sig="M"
-    [[ "${LAST_V:-}" == "$sig" ]] && return 0
-    LAST_V=$sig
-    dunstify -t "$OSD_MS" -h string:x-dunst-stack-tag:"$TAG_V" \
-      -h string:highlight:'#cc1515' -h int:value:0 "VOL" "MUTE"
-  else
-    v=$(vol_now); v=${v:-0}
-    [[ "${LAST_V:-}" == "$v" ]] && return 0   # only pop when the value changed
-    LAST_V=$v
-    dunstify -t "$OSD_MS" -h string:x-dunst-stack-tag:"$TAG_V" \
-      -h string:highlight:'#cc1515' -h int:value:$v "VOL" "$v%"
+  local m v
+  m=$(muted_now)
+  v=$(vol_now)
+  if [[ "$m" != "$LAST_M" ]]; then          # mute state actually changed
+    LAST_M=$m
+    if [[ "$m" == "M" ]]; then
+      [[ -n "$v" ]] && LAST_V=$v
+      pop "$TAG_V" 0 "VOL" "MUTE"
+    else                                     # unmuted → show the level
+      [[ -n "$v" ]] || return 0
+      LAST_V=$v
+      pop "$TAG_V" "$v" "VOL" "$v%"
+    fi
+    return 0
   fi
+  [[ -z "$v" ]] && return 0                  # read failed → never pop
+  [[ "$LAST_V" == "__init" ]] && { LAST_V=$v; return 0; }  # adopt silently
+  [[ "$LAST_V" == "$v" ]] && return 0        # unchanged → no pop
+  LAST_V=$v
+  pop "$TAG_V" "$v" "VOL" "$v%"
 }
 
 show_bri() {
   local v
-  v=$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%')
-  v=${v:-0}
-  [[ "${LAST_B:-}" == "$v" ]] && return 0     # only pop when the value changed
+  v=$(bri_now)
+  [[ -z "$v" ]] && return 0                  # read failed → never pop
+  [[ "$LAST_B" == "__init" ]] && { LAST_B=$v; return 0; }  # adopt silently
+  [[ "$LAST_B" == "$v" ]] && return 0        # unchanged → no pop
   LAST_B=$v
-  dunstify -t "$OSD_MS" -h string:x-dunst-stack-tag:"$TAG_B" \
-    -h string:highlight:'#cc1515' -h int:value:$v "BRT" "$v%"
+  pop "$TAG_B" "$v" "BRT" "$v%"
 }
 
 # ── volume: real sink events only ('on sink', NOT 'on sink-input') ─
@@ -56,9 +82,10 @@ show_bri() {
 
 # ── brightness: poll (no event stream available), pop on change only ─
 (
-  last=$(brightnessctl -m 2>/dev/null | cut -d, -f4)
+  last=$(bri_now)
+  [[ -z "$last" ]] && last="__init"
   while :; do
-    cur=$(brightnessctl -m 2>/dev/null | cut -d, -f4)
+    cur=$(bri_now)
     if [[ -n "$cur" && "$cur" != "$last" ]]; then
       last=$cur
       show_bri
