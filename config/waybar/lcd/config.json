@@ -1,6 +1,5 @@
 {
-  "layer": "top",
-  "exclusive": false,
+  "layer": "bottom",
   "position": "right",
   "height": 100,
   "fixed-center": false,
