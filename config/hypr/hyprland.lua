@@ -51,7 +51,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("swaybg -i $HOME/Pictures/shadowx-wallpapers/shadowx.jpg -m fill")
     hl.exec_cmd("dunst")
     hl.exec_cmd("waybar")
-    -- Volume / brightness OSD — percentage popup on every change
+    -- Volume / brightness OSD — vertical LCD bar, hides 2s after last change
     hl.exec_cmd("$HOME/.config/scripts/osd.sh &")
     hl.exec_cmd("shadowx-polkit &")
     hl.exec_cmd("nm-applet --indicator &")

@@ -1,15 +1,26 @@
 #!/usr/bin/env bash
 # SHADOWX // NOIR — volume & brightness OSD.
-# Shows a percentage popup ONLY while the value is actually changing,
-# then it disappears on its own (like other OSes).
+# A vertical LCD bar on the right edge appears while the value is actually
+# changing, and disappears 2s after the last change (the bar itself is the
+# level indicator — no popup, no text).
 set -u
 
-TAG_V="shadowx-osd-vol"
-TAG_B="shadowx-osd-bri"
-OSD_MS=1500          # popup lifetime after the last change (ms)
+STAMP="${XDG_RUNTIME_DIR:-/tmp}/shadowx-osd.stamp"
+LCD_CFG="$HOME/.config/waybar/lcd/config.json"
+LCD_CSS="$HOME/.config/waybar/lcd/style.css"
+IDLE_MS=2000          # bar lifetime after the last change (ms)
 
 vol_now() {
   pactl get-sink-volume @DEFAULT_SINK@ 2>/dev/null | grep -o '[0-9]\+%' | head -1 | tr -d '%'
+}
+
+# refresh the idle timer; start the bar if it is not up yet
+poke() {
+  date +%s%3N > "$STAMP"
+  if ! pgrep -f 'lcd/config[.]json' >/dev/null 2>&1; then
+    waybar -c "$LCD_CFG" -s "$LCD_CSS" -b shadowx-lcd \
+      >>/tmp/opencode/lcd-waybar.log 2>&1 &
+  fi
 }
 
 show_vol() {
@@ -18,14 +29,12 @@ show_vol() {
     sig="M"
     [[ "${LAST_V:-}" == "$sig" ]] && return 0
     LAST_V=$sig
-    dunstify -t "$OSD_MS" -h string:x-dunst-stack-tag:"$TAG_V" \
-      -h string:highlight:'#cc1515' -h int:value:0 "VOL" "MUTE"
+    poke
   else
     v=$(vol_now); v=${v:-0}
-    [[ "${LAST_V:-}" == "$v" ]] && return 0   # only pop when the value changed
+    [[ "${LAST_V:-}" == "$v" ]] && return 0   # only pop on a real change
     LAST_V=$v
-    dunstify -t "$OSD_MS" -h string:x-dunst-stack-tag:"$TAG_V" \
-      -h string:highlight:'#cc1515' -h int:value:$v "VOL" "$v%"
+    poke
   fi
 }
 
@@ -33,11 +42,27 @@ show_bri() {
   local v
   v=$(brightnessctl -m 2>/dev/null | cut -d, -f4 | tr -d '%')
   v=${v:-0}
-  [[ "${LAST_B:-}" == "$v" ]] && return 0     # only pop when the value changed
+  [[ "${LAST_B:-}" == "$v" ]] && return 0     # only pop on a real change
   LAST_B=$v
-  dunstify -t "$OSD_MS" -h string:x-dunst-stack-tag:"$TAG_B" \
-    -h string:highlight:'#cc1515' -h int:value:$v "BRT" "$v%"
+  poke
 }
+
+# hide the bar IDLE_MS after the last change
+(
+  while :; do
+    if [[ -f "$STAMP" ]]; then
+      last=$(cat "$STAMP" 2>/dev/null || echo 0)
+      now=$(date +%s%3N)
+      if (( now - last >= IDLE_MS )); then
+        rm -f "$STAMP"          # take the timer first — a poke landing now
+        pkill -f 'lcd/config[.]json' 2>/dev/null
+        # ...keeps the stamp; if so, the bar must come back up
+        [[ -f "$STAMP" ]] && poke
+      fi
+    fi
+    sleep 0.3
+  done
+) &
 
 # ── volume: real sink events only ('on sink', NOT 'on sink-input') ─
 (
