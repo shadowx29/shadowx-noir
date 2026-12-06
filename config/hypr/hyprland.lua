@@ -48,6 +48,9 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 5, bezier = "shadowx
 
 -- ── Startup ─────────────────────────────────────────────────
 hl.on("hyprland.start", function()
+    -- Pre-load app binaries + icon/font/mime caches into RAM so launches
+    -- never touch the disk during I/O storms (PSI io 90%+ => 13s+ launches)
+    hl.exec_cmd("$HOME/.config/scripts/warm-cache.sh &")
     hl.exec_cmd("swaybg -i $HOME/Pictures/shadowx-wallpapers/shadowx.jpg -m fill")
     hl.exec_cmd("dunst")
     hl.exec_cmd("waybar")
@@ -136,6 +139,8 @@ hl.bind("SUPER + C", exec(script("clipboard.sh")))
 hl.bind("SUPER + SHIFT + Return", exec(script("player.sh")))
 hl.bind("SUPER + P", exec(script("wallpaper.sh")))
 hl.bind("CTRL + ALT + Delete", exec(script("power-menu.sh")))
+hl.bind("SUPER + L", exec(script("i3-lock.sh")))
+hl.bind("CTRL + ALT + L", exec(script("i3-lock.sh")))
 hl.bind("SUPER + ALT + R", exec("hyprctl reload"))
 
 -- ── Hardware ────────────────────────────────────────────────
