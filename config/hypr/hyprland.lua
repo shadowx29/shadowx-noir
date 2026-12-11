@@ -58,8 +58,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd("$HOME/.config/scripts/osd.sh &")
     hl.exec_cmd("shadowx-polkit &")
     hl.exec_cmd("nm-applet --indicator &")
-    -- Battery settings dialog needs the power manager daemon running
-    hl.exec_cmd("xfce4-power-manager &")
     hl.exec_cmd("swayidle -w timeout 300 'hyprctl dispatch dpms off' resume 'hyprctl dispatch dpms on' &")
 end)
 

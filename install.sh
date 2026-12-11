@@ -163,6 +163,11 @@ configs(){
     fi
     cp -r "$HERE/config/$d" "$CFG/"
   done
+  # Disable XFCE power manager's own on-screen brightness bar: our osd.sh
+  # handles volume/brightness popups and duplicate bars otherwise stack.
+  mkdir -p "$HOME/.config/autostart"
+  printf '[Desktop Entry]\nType=Application\nName=Power Manager\nExec=true\nHidden=true\nNoDisplay=true\nX-GNOME-Autostart-enabled=false\n' > "$HOME/.config/autostart/xfce4-power-manager.desktop"
+
   chmod +x "$CFG/scripts/"* "$CFG/session/shadowx-session" 2>/dev/null || true
   [[ -f "$CFG/hypr/user.lua" ]] || cp "$HERE/config/hypr/user.lua" "$CFG/hypr/user.lua"
   if $BACKUP; then

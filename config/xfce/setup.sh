@@ -31,6 +31,9 @@ xfconf-query -c xfce4-panel -p /panels/panel-0/length -n -t int -s 100 2>/dev/nu
 xfconf-query -c xfce4-panel -p /panels/panel-0/background-style -n -t uint -s 1 2>/dev/null || xfconf-query -c xfce4-panel -p /panels/panel-0/background-style -s 1 2>/dev/null || true
 xfconf-query -c xfce4-panel -p /panels/panel-0/background-color -t uint16 -s 10 -s 10 -s 12 -s 255 2>/dev/null || true
 
+mkdir -p "$HOME/.config/autostart"
+printf '[Desktop Entry]\nType=Application\nName=Power Manager\nExec=true\nHidden=true\nNoDisplay=true\nX-GNOME-Autostart-enabled=false\n' > "$HOME/.config/autostart/xfce4-power-manager.desktop"
+
 say "Shortcuts"
 addkey(){
     xfconf-query -c xfce4-keyboard-shortcuts -p "/commands/custom/$1" -n -t string -s "$2" 2>/dev/null \

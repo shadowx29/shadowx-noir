@@ -5,6 +5,10 @@
 # events (apps starting/stopping playback) and failed reads never pop.
 set -u
 
+# Single instance only — duplicate watchers pop the same notification many times.
+exec 9>"$XDG_RUNTIME_DIR/shadowx-osd.lock" 2>/dev/null || exec 9>/tmp/shadowx-osd.lock
+flock -n 9 || exit 0
+
 TAG_V="shadowx-osd-vol"
 TAG_B="shadowx-osd-bri"
 OSD_MS=2000          # popup lifetime after the last change (ms)
@@ -23,7 +27,7 @@ muted_now() {
 
 pop() {   # $1=tag $2=value-hint $3=title $4=body
   dunstify -t "$OSD_MS" -h string:x-dunst-stack-tag:"$1" \
-    -h string:highlight:'#cc1515' -h int:value:"$2" "$3" "$4"
+    -h string:highlight:'#cc1515' "$3" "$4"
 }
 
 # ── guards start from the REAL current state — the first stray event
